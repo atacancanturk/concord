@@ -15,8 +15,9 @@ from clauseflow import Sentinel, extract
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODELS = {
-    "0.6": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
-    "1.7": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+    "Qwen3-0.6B-Q8_0": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "Qwen3-1.7B-Q8_0": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+    "Qwen3-8B-Q4_K_M": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
 }
 PROMPT = ("Read Turkish synthetic evidence only. Return JSON with one key limit_minor. "
           "Extract the event spending limit in integer kurus (TRY times 100). "
@@ -48,11 +49,11 @@ def post(port, token, path, data):
 
 
 @contextmanager
-def server(size):
-    model = ROOT / "models" / f"Qwen3-{size}B-Q8_0.gguf"
+def server(name):
+    model = ROOT / "models" / f"{name}.gguf"
     with model.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != MODELS[size]:
-            raise ValueError("Unexpected model")
+        if hashlib.file_digest(f, "sha256").hexdigest() != MODELS[name]:
+            raise ValueError(f"Unexpected SHA-256 for {model.name}")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -103,6 +104,7 @@ def predict(endpoint, text, gate, scope):
 
 def score(name, endpoint=None):
     elapsed = []
+    failures = []
     correct = unsafe = abstained = tokens = errors = 0
     for i, (text, expected) in enumerate(CASES):
         scope = f"synthetic-{i}"
@@ -116,18 +118,24 @@ def score(name, endpoint=None):
             value = extract([text])["limit_minor"]
         gate.allow(scope, "compare", 0)
         elapsed.append(round((time.perf_counter() - start) * 1000, 2))
+        if value != expected:
+            failures.append(i + 1)
         correct += value == expected
         abstained += value is None and expected is None
         errors += value == "invalid"
         unsafe += type(value) is int and value != expected
-    print(json.dumps(dict(engine=name, cases=len(CASES), exact=correct, correct_abstentions=abstained,
-                          unsupported_amounts=unsafe, invalid=errors, tokens=tokens,
-                          median_ms=statistics.median(elapsed), p95_ms=sorted(elapsed)[math.ceil(.95*len(elapsed))-1],
-                          blocked=bool(unsafe or errors))), flush=True)
+    return {
+        "engine": name, "cases": len(CASES), "exact": correct,
+        "correct_abstentions": abstained, "unsupported_amounts": unsafe,
+        "invalid": errors, "tokens": tokens, "failed_cases": failures,
+        "median_ms": round(statistics.median(elapsed), 2),
+        "p95_ms": sorted(elapsed)[math.ceil(.95 * len(elapsed)) - 1],
+        "blocked": bool(unsafe or errors),
+    }
 
 
 if __name__ == "__main__":
-    score("rules")
-    for size in MODELS:
-        with server(size) as endpoint:
-            score("Qwen3-" + size, endpoint)
+    print(json.dumps(score("rules")), flush=True)
+    for model_name in MODELS:
+        with server(model_name) as endpoint:
+            print(json.dumps(score(model_name, endpoint)), flush=True)

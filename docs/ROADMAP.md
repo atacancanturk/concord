@@ -26,7 +26,7 @@ The four-to-six-month target is a synthetic demonstration. A live pilot depends 
 | 1 • Negotiation | Offers, counteroffers, revisions, two independent acceptances | Prove stale acceptance cannot activate a changed offer. Demonstrate through Spring Boot HTTP requests |
 | 2 • Isolation | PostgreSQL transactions, membership, access policies and restricted audit | Two buyers at one venue and one buyer at two venues. Exercise permitted and denied views before expanding to 100 synthetic venues |
 | 3 • Service and billing | Record fulfillment, hold orders, review alerts and retries, issue draft and route dispute | Close a 200-person session with a missing response and a duplicate submission. Show the off-platform payment boundary |
-| 4 • ClauseFlow | Local PDF text and OCR, evidence-backed fields, conflicts and abstention | Compare rules and two local models on frozen examples. No paid services |
+| 4 • ClauseFlow | Local PDF text and OCR, evidence-backed fields, conflicts and abstention | Compare rules and three local models on frozen examples. No paid services |
 | 5 • Sentinel | Trace validation, regression checks, context and cost controls | Replay decisions, stop unsafe operations, report accuracy and reviewer effort. Decide later on standalone packaging |
 | 6 • Product demonstration | Brand study, web client, landing page, demo and operating documentation | Both parties can demonstrate their own flow without seeing each other's private data |
 | 7 • Commercial readiness | Field research, legal and accounting review, security assessment, support and incident procedures | Recorded expert decisions, controls and explicit permission before any real data or live pilot |

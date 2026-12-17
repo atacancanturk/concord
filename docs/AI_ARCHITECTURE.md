@@ -1,6 +1,6 @@
 # ClauseFlow • Document interpretation
 
-The [offline experiment](EVALUATION.md) implements a small Turkish label parser, per-page text extraction, Windows OCR for image-only pages, evidence spans and a limit comparison. Coordinates, mixed-page OCR, document authorization, cross-revision reasoning and the reviewer workflow below remain design targets. Neither model passed the first safety check.
+The [offline experiment](EVALUATION.md) implements a small Turkish label parser, per-page text extraction, Windows OCR for image-only pages, evidence spans and a limit comparison. Coordinates, mixed-page OCR, document authorization, cross-revision reasoning and the reviewer workflow below remain design targets. All three tested models produced unsupported amounts.
 
 The signed-off proposal revision controls the workflow. Documents supplement it. Extracted terms remain suggestions until an authorized human reviews them and both sides accept any change.
 
