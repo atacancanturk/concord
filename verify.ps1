@@ -3,8 +3,8 @@ Push-Location $PSScriptRoot
 try {
     . "$PSScriptRoot\jdk.ps1"
     $bin = Join-Path (Get-ConcordJdk) 'bin'
-    $compiler = Join-Path $bin 'javac.exe'
-    $runtime = Join-Path $bin 'java.exe'
+    $compiler = Join-Path $bin 'javac'
+    $runtime = Join-Path $bin 'java'
     New-Item -ItemType Directory -Force -Path '.build' | Out-Null
     $sources = Get-ChildItem src/main/java/concord/*.java,src/test/java/concord/*.java
     & $compiler --release 21 -encoding UTF-8 -d .build $sources.FullName

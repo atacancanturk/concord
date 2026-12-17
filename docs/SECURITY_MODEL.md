@@ -27,6 +27,29 @@ Keep a small role assignment feature independent from audit access. Neither part
 - Exceptional access requires a scoped request, reason, independent approval, short expiry, automatic revocation and subsequent review. Never share a general admin credential. Begin with synthetic rehearsals.
 - Keep application traces separate from security history. Define retention, deletion and legal access rules during the deferred legal review.
 
+## Phase 1.4 · Disposable PostgreSQL evidence
+
+[FlowTest](../src/test/java/concord/web/FlowTest.java) uses the application
+login. Only the test launcher installs [fixture helpers](../db/test.sql).
+They change synthetic assignments without granting the application general
+membership updates. Neither helper is installed by the interactive or smoke demo.
+
+| Scenario | Expected observation |
+| --- | --- |
+| Booking reassigned while the cashier remains active | The old link and a missing link both return 404. The original cashier retains the other booking. The replacement sees only the reassigned booking. |
+| Membership deactivated after service opens | The same code receives empty, non-cacheable 403 responses for reads and orders on both known and missing IDs. The buyer view including notices is unchanged. |
+| Connection returned after commit or rollback | The next transaction on the same PostgreSQL backend PID has no actor and sees zero bookings and notices. A different buyer cannot load the original booking or its notice. |
+| Final venue acceptance races a mode-only counteroffer | Exactly one write succeeds. Either revision 1 activates unchanged or revision 2 starts inactive with zero approvals. The losing write returns 409. |
+
+The race checks the resulting state whichever request wins. It does not
+guarantee both scheduling orders in one run. Revocation is tested after
+commit, not during an in-flight write. The demo still has no administrative
+reassignment API, durable identity sessions or tenant-specific worker
+credentials. Membership rows remain readable by the runtime login and the
+simulated delivery function operates across bookings. Before a pilot,
+restrict these privileges and test worker isolation, concurrent revocation,
+cache boundaries, audit access and session expiry.
+
 ## Proof required
 
 Seed 100 fictional venues and overlapping buyers. Exercise allowed access and forbidden cross-venue reads, revoked assignments, old links, worker scope, cache isolation, connection reuse, audit reader restrictions and expired exception access. Check error messages and query result counts for leakage. A denied action must not publish a notification or change service state.

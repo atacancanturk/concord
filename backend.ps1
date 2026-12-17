@@ -1,7 +1,7 @@
 param([switch]$Run, [switch]$Smoke)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
-$vars = 'JAVA_HOME','POSTGRES_PASSWORD','SPRING_DATASOURCE_URL','SPRING_DATASOURCE_USERNAME','SPRING_DATASOURCE_PASSWORD','CONCORD_SEED'
+$vars = 'JAVA_HOME','NODE_PATH','POSTGRES_PASSWORD','SPRING_DATASOURCE_URL','SPRING_DATASOURCE_USERNAME','SPRING_DATASOURCE_PASSWORD','CONCORD_SEED'
 $old = @{}
 $container = $null
 foreach ($key in $vars) { $old[$key] = [Environment]::GetEnvironmentVariable($key) }
@@ -9,8 +9,13 @@ try {
     . "$PSScriptRoot\jdk.ps1"
     $env:JAVA_HOME = Get-ConcordJdk
     .\verify.ps1
-    $maven = '.build\apache-maven-3.9.11\bin\mvn.cmd'
-    if (!(Test-Path $maven)) { $maven = (Get-Command mvn.cmd -ErrorAction Stop).Source }
+    $maven = '.build/tools/apache-maven-3.9.11/bin/mvn.cmd'
+    if ($IsLinux) { $maven = (Get-Command mvn -ErrorAction Stop).Source }
+    elseif (!(Test-Path $maven)) {
+        $maven = '.build/apache-maven-3.9.11/bin/mvn.cmd'
+        if (!(Test-Path $maven)) { $maven = (Get-Command mvn.cmd -ErrorAction Stop).Source }
+    }
+    if (Test-Path .build/browser/node_modules/playwright) { $env:NODE_PATH = "$PWD/.build/browser/node_modules" }
     $env:POSTGRES_PASSWORD = [Guid]::NewGuid().ToString('N')
     $env:SPRING_DATASOURCE_PASSWORD = [Guid]::NewGuid().ToString('N')
     $env:SPRING_DATASOURCE_USERNAME = 'concord_app'
@@ -23,13 +28,18 @@ try {
         if ($LASTEXITCODE -eq 0) { break }
         Start-Sleep -Milliseconds 500
     }
+    if ($i -eq 60) { throw 'PostgreSQL startup timed out' }
     $port = (docker port $container 5432/tcp).Split(':')[-1]
     $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://127.0.0.1:$port/postgres"
     ("CREATE ROLE concord_app LOGIN PASSWORD '$env:SPRING_DATASOURCE_PASSWORD';" + [Environment]::NewLine +
         (Get-Content -Raw db/demo.sql)) | docker exec -i $container psql -X -q -v ON_ERROR_STOP=1 -U postgres
     if ($LASTEXITCODE -ne 0) { throw 'Database initialization failed' }
+    if (!$Run -and !$Smoke) {
+        Get-Content -Raw db/test.sql | docker exec -i $container psql -X -q -v ON_ERROR_STOP=1 -U postgres
+        if ($LASTEXITCODE -ne 0) { throw 'Test fixture initialization failed' }
+    }
     $goal = if ($Run -or $Smoke) { 'package' } else { 'test' }
-    & $maven "-Dmaven.repo.local=$PWD\.build\m2" -B -ntp $goal "-DskipTests=$($goal -eq 'package')"
+    & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp $goal "-DskipTests=$($goal -eq 'package')"
     if ($LASTEXITCODE -ne 0) { throw "Maven $goal failed" }
     if ($Run -or $Smoke) {
         # Synthetic per-run access codes. Never persist them or redirect demo output.

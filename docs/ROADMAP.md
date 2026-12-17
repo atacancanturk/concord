@@ -25,10 +25,10 @@ Start with 1.1. Track each subphase by ID in a focused change with acceptance ev
 
 ## 1. Product scope and engineering baseline
 
-- **1.1** Reproduce the demo from a clean checkout. Inventory prerequisites, run the existing checks and record gaps. Add a regression for changing only the overrun mode at the same ceiling.
-- **1.2** Agree on the buyer, venue and cashier problems. Prepare [discovery](DISCOVERY.md) using fictional records. Identify the possible subscriber and a measurable manual review baseline.
-- **1.3** Establish branch review, automated Java and database tests, offline scoring checks, artifact exclusions and a release checklist. Keep model weights out of CI.
-- **1.4** Test revoked assignments, reused connections and concurrent approval versus counteroffer. Record remaining gaps in the [security model](SECURITY_MODEL.md).
+- **1.1** Reproduce the demo from a clean checkout. Inventory prerequisites, run the existing checks and record gaps. Add a regression for changing only the overrun mode at the same ceiling. [Local verification results and setup gaps](PHASE_1_1.md).
+- **1.2** [Venue subscription and free buyer participation](decisions/005-venue-subscription.md) accepted for launch planning. [Role hypotheses and manual review protocol](DISCOVERY.md) and [fictional cards](REHEARSAL.md) are ready. Field measurements and willingness to pay remain unverified.
+- **1.3** [Review, CI and release checklist](RELEASE.md) prepared. Windows setup and the [1.1 checks](PHASE_1_1.md) passed locally. Verify the first hosted run and enforce branch review on the remote before merging.
+- **1.4** [Regression coverage and remaining gaps](SECURITY_MODEL.md) for reassignment, membership revocation, connection reuse and final acceptance racing a mode change.
 
 **Exit** · A clean checkout passes the documented checks. A stale approval cannot activate changed terms. Revoked access fails without leaking another party's data.
 
@@ -81,8 +81,8 @@ Start with 1.1. Track each subphase by ID in a focused change with acceptance ev
 
 ## 7. SaaS plans and subscriptions
 
-- **7.1** Validate who pays for Concord, the pricing unit, trial boundaries and plan limits. Record willingness to pay separately from interest.
-- **7.2** Enforce subscription features and usage limits per organization on the server.
+- **7.1** Validate venue willingness to pay, the pricing unit, trial boundaries and plan limits. Record willingness to pay separately from interest.
+- **7.2** Enforce venue plan features and usage limits on the server. Test [free buyer participation and access boundaries](decisions/005-venue-subscription.md) without requiring a buyer subscription.
 - **7.3** Simulate activation, renewal, upgrade, downgrade, grace period and cancellation with idempotent events.
 - **7.4** Verify account closure, export and retention behavior for records shared with another party.
 
