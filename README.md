@@ -58,6 +58,6 @@ For an automated Chrome walkthrough install Playwright 1.60 with Node and Chrome
 - [Product vision](docs/PRODUCT_VISION.md) and [requirements with acceptance examples](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md), [decision records](docs/decisions/README.md) and [access boundaries](docs/SECURITY_MODEL.md)
 - [ClauseFlow](docs/AI_ARCHITECTURE.md), [Sentinel and developer tooling](docs/HARNESS_ENGINEERING.md) and [evaluation design](docs/EVALUATION.md)
-- [Roadmap](docs/ROADMAP.md), [learning path](docs/LEARNING_PATH.md), [mentorship](MENTORSHIP.md) and [agent instructions](AGENTS.md)
+- [SaaS roadmap with 10 phases and 41 subphases](docs/ROADMAP.md), [learning path](docs/LEARNING_PATH.md) and [mentorship](MENTORSHIP.md)
 
 Read [SpendingPolicy](src/main/java/concord/SpendingPolicy.java) next to [its examples](src/test/java/concord/SpendingPolicyTest.java), then trace the [revision example](src/test/java/concord/AgreementTest.java). Keep policy decisions independent of HTTP and document inference.

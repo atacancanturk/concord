@@ -41,7 +41,9 @@ Teach HTTP alongside routes, isolation alongside the shared records, transaction
 | Weeks 2–4 | Access revocation, pooled connections and concurrent orders | How can a reused connection expose another booking? |
 | Weeks 5–8 | Migrate and restore a synthetic database | How can we prove that both acceptances survived? |
 | Weeks 9–12 | Dispute, correction and delivery retry across three roles | Why does a receipt grant no consent? |
-| Months 4–6 | Rehearse the pilot demo and compare document suggestions with manual entry | When should a model abstain? |
-| Months 7–12 and beyond | Load, incident response and feedback review | Which evidence justifies expanding the pilot? |
+| Weeks 13–22 | Account recovery and role-based synthetic demo | What should a removed member still see? |
+| Weeks 23–34 | Deployment, restore drills and subscriptions | What happens to open disputes after cancellation? |
+| Weeks 35–40 | Review pilot readiness | What would block live data access? |
+| Weeks 41–52 | Assess pilot evidence and release readiness | Which evidence justifies expanding the pilot? |
 
 Every four weeks, compare completed demonstrations with the roadmap. Adapt the scope to the observed pace.
