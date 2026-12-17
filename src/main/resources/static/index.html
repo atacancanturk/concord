@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Concord · Company dinners</title>
+<link href="style.css" rel="stylesheet">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><a href="/" aria-label="Concord home"><svg width="46" height="30" viewBox="0 0 46 30" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="4"><circle cx="15" cy="15" r="12"/><circle cx="30" cy="15" r="12"/></g></svg>Concord</a>
+<span id="identity">Local demo</span></header>
+<main>
+<section id="intro">
+  <div><h1>Agree before<br>dinner begins.</h1>
+  <p>Set a spending limit together, track each order and review the final bill with your venue.</p></div>
+  <svg viewBox="0 0 400 230" aria-hidden="true">
+    <g transform="rotate(-9 200 115)">
+      <rect x="62" y="24" width="280" height="182" rx="22" fill="#b6ead5"/>
+      <path d="M120 24v182m165-182v182" stroke="#87cbb4" stroke-width="5" stroke-dasharray="2 5"/>
+      <circle cx="201" cy="121" r="91" fill="#80c5b0"/>
+      <circle cx="201" cy="114" r="91" fill="#fffdf7"/>
+      <g fill="none" stroke="#114939" stroke-width="2"><circle cx="201" cy="114" r="83"/>
+      <circle cx="201" cy="114" r="66" stroke="#b6ead5" stroke-width="4"/>
+      <path d="M87 52v36q10 16 20 0V52m-10 0v44m0 0v79m212 0V52q-18 16-13 55h13" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <path d="M135 59h111l23 98H158Z" fill="#f5c556" transform="rotate(15 200 115)"/>
+      <path d="M160 92h82m-82 16h55m-55 16h75m-75 16h38" stroke="#132d40" stroke-width="4"/>
+      <circle cx="254" cy="145" r="20" fill="#126451"/>
+      <path d="m244 145 7 7 14-17" stroke="white" stroke-width="4" fill="none"/>
+    </g>
+  </svg>
+</section>
+<p role="alert" id="error"></p>
+<div id="work">
+  <form id="login">
+    <label>Demo access code<input required type="password" autocomplete="off" id="token" placeholder="From your local terminal"></label>
+    <label>Agreement ID<input id="booking" placeholder="Leave empty for a new proposal"></label>
+    <button id="enter">Open workspace</button>
+  </form>
+  <p>Start with the buyer code. Open separate tabs for the venue and cashier using the same agreement ID.</p>
+</div>
+</main>
+<footer>Synthetic dinner records only. Payments take place outside Concord.</footer>
+</body></html>
