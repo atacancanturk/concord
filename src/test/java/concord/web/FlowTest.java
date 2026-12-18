@@ -24,11 +24,16 @@ class FlowTest {
         {"expected":1,"currency":"TRY","limit":55000000,"mode":"REQUIRE_PRIOR_APPROVAL"}
         """;
 
-    private JsonNode call(String actor, String path, String body, int expected) throws Exception {
+    private HttpResponse<String> send(String actor, String path, String body) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/agreements" + path));
+        request.timeout(java.time.Duration.ofSeconds(15));
         if (actor != null) request.header("Authorization", "Bearer " + Access.token(System.getenv("CONCORD_SEED"), actor));
         if (body != null) request.header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body));
-        var result = client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private JsonNode call(String actor, String path, String body, int expected) throws Exception {
+        var result = send(actor, path, body);
         assertEquals(expected, result.statusCode(), () -> actor + " " + path + " " + result.body());
         return json.readTree(result.body());
     }
@@ -127,6 +132,79 @@ class FlowTest {
         call("buyer1",path+"/decisions",decision,409);
         assertEquals(0,db.queryForObject("select count(*) from booking",Integer.class));
         assertThrows(org.springframework.dao.DataAccessException.class,() -> db.queryForList("select * from audit_event"));
+    }
+
+    @Test void reassignmentRemovesOnlyTheOldBookingLink() throws Exception {
+        var terms = TERMS.replace("venue1","venue98");
+        var old = "/" + call("buyer1","",terms,201).get("id").asText();
+        var retained = "/" + call("buyer1","",terms,201).get("id").asText();
+        call("cashier98",old,null,200);
+        db.queryForObject("select reassign_test_booking(?)",Object.class,UUID.fromString(old.substring(1)));
+        for (var link : List.of(old, "/" + UUID.randomUUID())) {
+            var denied = send("cashier98",link,null);
+            assertEquals(404,denied.statusCode());
+            assertTrue(denied.body().isEmpty());
+            call("cashier98",link+"/session","{}",404);
+        }
+        call("cashier98",retained,null,200);
+        call("backup98",old,null,200);
+        call("backup98",retained,null,404);
+    }
+
+    @Test void revokedCashierCannotReadOrPlaceAnOrder() throws Exception {
+        var path = "/" + call("buyer1", "", TERMS.replace("venue1","venue99"), 201).get("id").asText();
+        for (var actor : List.of("buyer1","venue99")) call(actor,path+"/revisions/1/acceptances","{}",200);
+        call("buyer1",path+"/attendance","{\"count\":200}",200);
+        call("cashier99",path+"/session","{}",201);
+        call("cashier99",path,null,200);
+        var before = call("buyer1",path,null,200);
+        db.execute("select revoke_test_cashier()");
+        for (var link : List.of(path, "/" + UUID.randomUUID())) {
+            for (var response : List.of(send("cashier99",link,null),
+                    send("cashier99",link+"/orders",item("extra",54000000)))) {
+                assertEquals(403,response.statusCode());
+                assertTrue(response.body().isEmpty());
+                assertEquals("no-store",response.headers().firstValue("Cache-Control").orElseThrow());
+            }
+        }
+        assertEquals(before,call("buyer1",path,null,200));
+    }
+
+    @Test void finalAcceptanceRacesModeChange() throws Exception {
+        var path = "/" + call("buyer1","",TERMS,201).get("id").asText();
+        var accept = path + "/revisions/1/acceptances";
+        call("buyer1",accept,"{}",200);
+        var change = CHANGE.replace("55000000","50000000").replace("REQUIRE_PRIOR_APPROVAL","REVIEW_TOTAL");
+        var start = new CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var approval = pool.submit(() -> {
+                start.await(5,TimeUnit.SECONDS);
+                return send("venue1",accept,"{}").statusCode();
+            });
+            var counter = pool.submit(() -> {
+                start.await(5,TimeUnit.SECONDS);
+                return send("buyer1",path+"/revisions",change).statusCode();
+            });
+            int approved = approval.get();
+            int changed = counter.get();
+            var state = call("buyer1",path,null,200);
+            assertEquals(50000000,state.at("/policy/limit").asLong());
+            if (approved == 200) {
+                assertEquals(409,changed);
+                assertEquals(1,state.get("revision").asInt());
+                assertTrue(state.get("active").asBoolean());
+                assertEquals("REQUIRE_PRIOR_APPROVAL",state.at("/policy/mode").asText());
+            } else {
+                assertEquals(409,approved);
+                assertEquals(201,changed);
+                assertEquals(2,state.get("revision").asInt());
+                assertEquals("REVIEW_TOTAL",state.at("/policy/mode").asText());
+                assertFalse(state.get("active").asBoolean());
+                assertTrue(state.get("accepted").isEmpty());
+                assertEquals("BUYER",state.at("/history/0/accepted/0").asText());
+                call("venue1",accept,"{}",409);
+            }
+        }
     }
 
     @Test void raceAndClose() throws Exception {

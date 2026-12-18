@@ -15,9 +15,14 @@ public class AgreementTest {
 
     public static void main(String[] args) {
         var original = new SpendingPolicy(50_000_000, REVIEW_EXCESS);
-        var revised = new SpendingPolicy(55_000_000, REQUIRE_PRIOR_APPROVAL);
         rejects(IllegalArgumentException.class, () -> Agreement.propose("a", "a", original));
         rejects(IllegalArgumentException.class, () -> Agreement.propose("", "b", original));
+        requiresFreshConsent(original, new SpendingPolicy(55_000_000, REQUIRE_PRIOR_APPROVAL));
+        requiresFreshConsent(original, new SpendingPolicy(original.limit(), REVIEW_TOTAL));
+        System.out.println("Passed revision and consent checks.");
+    }
+
+    private static void requiresFreshConsent(SpendingPolicy original, SpendingPolicy revised) {
         var offer = Agreement.propose("buyer", "venue", original);
         var one = offer.accept(1, BUYER);
         if (one.current().active() || !one.accept(1, BUYER).equals(one))
@@ -36,6 +41,5 @@ public class AgreementTest {
         rejects(IllegalStateException.class, () -> agreed.counter(2, SUPPLIER, original));
         rejects(UnsupportedOperationException.class, () -> agreed.history().clear());
         rejects(UnsupportedOperationException.class, () -> one.current().accepted().clear());
-        System.out.println("Passed revision and consent checks.");
     }
 }

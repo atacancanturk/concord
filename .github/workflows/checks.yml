@@ -1,0 +1,34 @@
+name: Concord checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check tracked files and offline scoring
+        run: |
+          python scripts/check_artifacts.py
+          python -m unittest discover -s scripts -p test_check_artifacts.py -v
+          python -m unittest discover -s evaluation -p test_compare.py -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run domain and PostgreSQL HTTP tests
+        shell: pwsh
+        run: ./backend.ps1

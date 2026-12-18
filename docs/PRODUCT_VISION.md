@@ -18,4 +18,6 @@ Test the hypothesis with two unrelated buyer–venue pairs and fictional bills. 
 
 ## Commercial boundaries
 
+Under the [initial subscription model](decisions/005-venue-subscription.md), the venue pays for Concord. Corporate buyers participate for free and settle their dinner bills directly with the venue.
+
 Concord is a working name. Validate brand availability, buyer and supplier obligations, enforceability of commitment terms, commercial invoicing and e-document requirements, privacy, retention, hosting and external payment boundaries before a live pilot. Detailed legal research is deferred. A later landing page and demo will describe tested capabilities and show synthetic records. No real issuer integration, credit, guarantee, settlement or collections are part of this prototype.
