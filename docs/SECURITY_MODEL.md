@@ -30,7 +30,9 @@ Keep a small role assignment feature independent from audit access. Neither part
 ## Phase 1.4 · Disposable PostgreSQL evidence
 
 [FlowTest](../src/test/java/concord/web/FlowTest.java) uses the application
-login. Only the test launcher installs [fixture helpers](../db/test.sql).
+login and the normal pool for concurrent requests. [ConnectionReuseTest](../src/test/java/concord/web/ConnectionReuseTest.java)
+uses a separate single-connection pool and verifies the PostgreSQL backend PID.
+Only the test launcher installs [fixture helpers](../db/test.sql).
 They change synthetic assignments without granting the application general
 membership updates. Neither helper is installed by the interactive or smoke demo.
 

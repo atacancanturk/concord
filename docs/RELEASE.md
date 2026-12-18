@@ -28,6 +28,7 @@ Run these from the root with Python 3.12 before pushing.
 
 ```sh
 python scripts/check_artifacts.py
+python -m unittest discover -s scripts -p test_check_artifacts.py -v
 python -m unittest discover -s evaluation -p test_compare.py -v
 ```
 
@@ -51,8 +52,9 @@ database stopped. JDK 26 Maven warnings and dynamic attachment warnings
 were absent. The test JVM still warns about limited class sharing. Spring
 logs the intentional rejection of a fractional amount in the negative test.
 
-The workflow parsed locally. The hosted Ubuntu run and branch protection
-remain unverified. The working copy uses a local Git remote.
+The [initial hosted Ubuntu run](https://github.com/atacancanturk/concord/actions/runs/50384976485)
+passed. The main branch requires the GitHub Actions `verify` check for
+non-admins. Check the outcome for the current revision before merging.
 
 ## Candidate checklist
 

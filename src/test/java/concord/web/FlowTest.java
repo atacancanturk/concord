@@ -8,8 +8,6 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -170,32 +168,6 @@ class FlowTest {
             }
         }
         assertEquals(before,call("buyer1",path,null,200));
-    }
-
-    @Test void reusedConnectionForgetsActorAfterCommitAndRollback(
-            @org.springframework.beans.factory.annotation.Autowired PlatformTransactionManager manager,
-            @org.springframework.beans.factory.annotation.Autowired Bookings bookings) throws Exception {
-        var path = open();
-        call("cashier1",path+"/orders",item("extra",5300000),200);
-        var id = UUID.fromString(path.substring(1));
-        var tx = new TransactionTemplate(manager);
-        for (boolean rollback : List.of(false,true)) {
-            var pid = tx.execute(status -> {
-                bookings.apply("buyer1",id,null,s -> s.view());
-                assertEquals(1,db.queryForObject("select count(*) from notice where booking_id=?",Integer.class,id));
-                if (rollback) status.setRollbackOnly();
-                return db.queryForObject("select pg_backend_pid()",Integer.class);
-            });
-            tx.executeWithoutResult(status -> {
-                assertEquals(pid,db.queryForObject("select pg_backend_pid()",Integer.class));
-                assertTrue(db.queryForObject("select nullif(current_setting('concord.actor',true),'') is null",Boolean.class));
-                assertEquals(0,db.queryForObject("select count(*) from booking",Integer.class));
-                assertEquals(0,db.queryForObject("select count(*) from notice",Integer.class));
-                assertThrows(Bookings.Missing.class, () -> bookings.apply("buyer2",id,null,s -> s.view()));
-                assertEquals(0,db.queryForObject("select count(*) from notice where booking_id=?",Integer.class,id));
-                status.setRollbackOnly();
-            });
-        }
     }
 
     @Test void finalAcceptanceRacesModeChange() throws Exception {

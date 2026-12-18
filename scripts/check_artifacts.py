@@ -7,7 +7,10 @@ from pathlib import PurePosixPath
 def blocked(name):
     path = PurePosixPath(name.lower())
     return (
-        bool(set(path.parts) & {"models", ".build", "target", "private", "node_modules"})
+        bool(set(path.parts) & {
+            "models", ".build", "target", "private", "node_modules",
+            "playwright-report", "test-results",
+        })
         or path.parts[:2] == ("data", "local")
         or (path.name.startswith(".env.") and path.name != ".env.example")
         or path.name == ".env"
