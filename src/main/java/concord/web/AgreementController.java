@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import static org.springframework.http.HttpStatus.*;
 import static concord.web.Bookings.Role.*;
 
+@org.springframework.context.annotation.Profile("!durable")
 @RestController
 @RequestMapping("/agreements")
 class AgreementController {

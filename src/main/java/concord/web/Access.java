@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** Per-run synthetic identities, only for the loopback demo. */
+@org.springframework.context.annotation.Profile("!durable")
 @Component
 class Access extends OncePerRequestFilter {
     private final String seed;

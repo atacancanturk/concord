@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+@org.springframework.context.annotation.Profile("!durable")
 @Component
 @ConditionalOnProperty(name="concord.delivery.enabled", matchIfMissing=true)
 class Delivery {

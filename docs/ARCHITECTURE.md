@@ -23,6 +23,9 @@ flowchart LR
 
 ## Narrow first design
 
+See the [2.1 relationship model and authorization matrix](PHASE_2_1.md)
+for the proposed identity and agreement boundaries.
+
 Use the Java policy as a pure component. A Spring Boot application service will supply authenticated identity, organization, authority and the accepted terms. The domain computes the outcome. Repositories store the decision and the evidence needed to explain it. A human reviews critical exceptions. A client cannot submit its own covered amount or tenant identity as authority.
 
 | Module | Owns | Boundary |

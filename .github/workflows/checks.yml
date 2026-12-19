@@ -32,3 +32,6 @@ jobs:
       - name: Run domain and PostgreSQL HTTP tests
         shell: pwsh
         run: ./backend.ps1
+      - name: Verify migrations, tenant isolation and backup recovery
+        shell: pwsh
+        run: ./durable.ps1 -Test
