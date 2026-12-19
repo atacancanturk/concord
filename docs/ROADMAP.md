@@ -6,6 +6,10 @@ The [synthetic demo](DEMO.md) already demonstrates bilateral approval, service, 
 
 ## Operating plan
 
+From **2.1** onward, follow the [Graphify workflow](../AGENTS.md) in every
+session. Query the relevant code at the start and refresh the local index
+at the end of each subphase. Include the result with the subphase evidence.
+
 Use the [hybrid schedule](LEARNING_PATH.md) of seven two-hour sessions per week. Allocate 72 minutes daily to delivery and 48 to learning, including the weekly review. Over 52 weeks that is about 437 delivery hours and 291 learning hours. External reviews, recruitment and approval delays can extend the calendar.
 
 Start with 1.1. Track each subphase by ID in a focused change with acceptance evidence. Each week demonstrate a working path and one failure. Reforecast every four weeks. Carry unresolved prerequisites forward and move optional features out first. The product owner records scope and release decisions. Engineering supplies tests and rollback evidence. Obtain permission before outreach.
@@ -34,13 +38,13 @@ Start with 1.1. Track each subphase by ID in a focused change with acceptance ev
 
 ## 2. Durable multi-tenant storage
 
-- **2.1** Map organizations, users, memberships and venue assignments separately from agreements shared between companies.
-- **2.2** Add versioned PostgreSQL migrations and a durable isolated development profile. Retain the disposable demo.
-- **2.3** Preserve revision history, acceptance evidence, delivered lines, draft versions and linked corrections across restarts.
-- **2.4** Test application permissions and row policies with overlapping buyers and 100 synthetic venues. Include denied reads and writes.
-- **2.5** Restore a backup into a fresh environment and verify totals, decisions and permissions.
+- **2.1** [Organization, membership and agreement access model](PHASE_2_1.md) proposed with [executable access examples](../scripts/test_phase_2_1.py). PostgreSQL enforcement follows in 2.2-2.4.
+- **2.2** [Versioned PostgreSQL migrations and isolated durable profile](PHASE_2_2.md) verified locally on Docker on 2026-12-19. Restart, migration replay and disposable demo backend checks passed.
+- **2.3** [Commercial history](PHASE_2_3.md) verified on Docker on 2026-12-19. Revisions, signatures, deliveries, draft versions, reviews and linked corrections survived restart and migration replay.
+- **2.4** [Tenant isolation](PHASE_2_4.md) verified locally on Docker on 2026-12-19. All four integration tests and revocation checks passed across 100 synthetic venues and 150 agreements.
+- **2.5** [Backup and recovery](PHASE_2_5.md) verified locally on 2026-12-19. Restored 151 agreements into a fresh PostgreSQL 17 container. Data, decisions, policies and runtime access checks matched.
 
-**Exit** · After migration, restart and restore, the same parties see the same records. An unrelated party cannot discover them.
+**Exit verified for the synthetic workload on 2026-12-19.** After migration, restart and restore, assigned parties retained their records. Unrelated and revoked memberships could not access them.
 
 ## 3. Agreement and service integrity
 

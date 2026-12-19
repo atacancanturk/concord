@@ -4,6 +4,10 @@ These are target controls. The demo has temporary synthetic identities, assignme
 
 ## Shared records, separate organizations
 
+The [Phase 2.4 evidence](PHASE_2_4.md) covers internal durable operations,
+runtime row policies, revoked access and pooled connection reuse. Public
+authentication and the remaining operations are still planned.
+
 Authorize each operation by actor, active membership, assignment, relationship to this resource, action and workflow state. Default to denial. Only an explicit relationship grants access to a shared view. Private notes, unrelated bookings and each party's other partners stay separate. Derive scope from trusted identity and server-side relationships. Recheck it for attachments, exports, jobs, search results, notification links and traces.
 
 | Principal | Normal access | Always excluded by default |

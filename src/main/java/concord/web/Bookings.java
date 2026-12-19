@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static concord.AgreementRevision.Side;
 
+@org.springframework.context.annotation.Profile("!durable")
 @Service
 @Transactional
 class Bookings {

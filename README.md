@@ -4,6 +4,13 @@ Concord helps a supplier and a corporate buyer agree on deferred billing terms b
 
 **Stage — local synthetic prototype.** Java handles revision-specific consent, service, review and draft corrections. The Spring Boot demo uses PostgreSQL, temporary role codes, a simulated notification worker and a web client. A separate offline experiment evaluates document suggestions. No real customer data, messaging, fiscal documents or payments.
 
+## Durable development database
+
+Use [the storage-only profile](docs/PHASE_2_2.md) with `./durable.ps1`.
+Run `./durable.ps1 -Test` for migration, restart, tenant isolation and
+[backup recovery checks](docs/PHASE_2_5.md) on disposable data.
+The demo still runs independently through `./backend.ps1`.
+
 ## Set up all local checks on Windows x64
 
 Use PowerShell 7, Git, curl, tar, Python 3.12 with pip, Node with npm,
