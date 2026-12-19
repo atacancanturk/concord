@@ -30,11 +30,37 @@ BEGIN
         VALUES (capability,deal.provider_org_id,'owner',deal.venue_id) RETURNING id INTO location_id;
     INSERT INTO participant(agreement_id,venue_id,grant_id,org_id,role,side,venue_assignment_id)
         VALUES (deal.id,deal.venue_id,capability,deal.provider_org_id,'owner','provider',location_id) RETURNING id INTO supplier;
-    INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode)
-        VALUES (deal.id,1,buyer,'buyer',100000,'REVIEW_TOTAL');
+    BEGIN
+        INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode)
+            VALUES (deal.id,1,buyer,'buyer',100000,'REVIEW_TOTAL');
+        RAISE EXCEPTION 'Incomplete terms accepted';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode,
+            valid_from,valid_until,service_start,service_end,payment_due,planned_count,
+            categories,verification,decision_contact,expiry_action)
+        VALUES (deal.id,1,buyer,'buyer',100000,'REVIEW_TOTAL',
+            now(),now()+interval '1 day',now(),now()+interval '1 hour',now(),200,
+            ARRAY['MEAL'],'REPRESENTATIVE',buyer,'STOP_NEW_SERVICE');
+        RAISE EXCEPTION 'Payment due before service end';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode,
+            valid_from,valid_until,service_start,service_end,payment_due,planned_count,
+            categories,verification,decision_contact,expiry_action)
+        VALUES (deal.id,1,buyer,'buyer',100000,'REVIEW_TOTAL',
+            now()-interval '1 day',now()+interval '1 day',now()-interval '1 hour',
+            now()+interval '1 hour',now()+interval '30 days',200,
+            ARRAY['MEAL','DRINK'],'REPRESENTATIVE',buyer,'STOP_NEW_SERVICE');
     INSERT INTO revision_acceptance(agreement_id,revision,side,signer) VALUES (deal.id,1,'buyer',buyer);
-    INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode)
-        VALUES (deal.id,2,supplier,'provider',100000,'REQUIRE_PRIOR_APPROVAL');
+    INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode,
+            valid_from,valid_until,service_start,service_end,payment_due,planned_count,
+            categories,verification,decision_contact,expiry_action)
+        VALUES (deal.id,2,supplier,'provider',100000,'REQUIRE_PRIOR_APPROVAL',
+            now()-interval '1 day',now()+interval '1 day',now()-interval '1 hour',
+            now()+interval '1 hour',now()+interval '30 days',200,
+            ARRAY['MEAL','DRINK'],'REPRESENTATIVE',buyer,'STOP_NEW_SERVICE');
     BEGIN
         INSERT INTO revision_acceptance(agreement_id,revision,side,signer) VALUES (deal.id,1,'provider',supplier);
         RAISE EXCEPTION 'Accepted superseded terms';
@@ -48,9 +74,15 @@ BEGIN
     END;
     INSERT INTO revision_acceptance(agreement_id,revision,side,signer) VALUES (deal.id,2,'buyer',buyer);
     UPDATE service_session SET accepted_revision=2, attendance=2, state='open' WHERE id=dinner;
-    INSERT INTO service_order(session_id,reference,shift_id,quantity,unit_minor,held)
-        VALUES (dinner,'main',staff,2,40000,false),(dinner,'drinks',staff,2,10000,false),
-               (dinner,'held',staff,1,5000,true);
+    BEGIN
+        INSERT INTO service_order(session_id,reference,shift_id,quantity,unit_minor,category)
+            VALUES (dinner,'extra',staff,1,10,'OTHER');
+        RAISE EXCEPTION 'Unapproved category accepted';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    INSERT INTO service_order(session_id,reference,shift_id,quantity,unit_minor,held,category)
+        VALUES (dinner,'main',staff,2,40000,false,'MEAL'),(dinner,'drinks',staff,2,10000,false,'DRINK'),
+               (dinner,'held',staff,1,5000,true,'MEAL');
     INSERT INTO delivery_line(session_id,reference,shift_id) VALUES (dinner,'main',staff),(dinner,'drinks',staff);
     BEGIN
         INSERT INTO delivery_line(session_id,reference,shift_id) VALUES (dinner,'held',staff);

@@ -48,10 +48,10 @@ Start with 1.1. Track each subphase by ID in a focused change with acceptance ev
 
 ## 3. Agreement and service integrity
 
-- **3.1** Complete the proposal terms required by the [PRD](PRD.md), including validity, service window, due terms and decision contact. Bind every acceptance to its exact revision.
-- **3.2** Verify duplicate orders, competing orders, quantity arithmetic and fulfillment exceptions. Keep held orders out of actual consumption.
-- **3.3** Exercise all three overrun modes, timeouts, denials, late responses and safe delivery retries with a test transport.
-- **3.4** Rehearse draft submission, dispute, correction, resubmission and review across the three role views.
+- **3.1** [Durable proposal terms and revision-specific consent](PHASE_3_1.md) verified locally on PostgreSQL 17 on 2026-12-20. All eight durable checks passed and recovery took nine seconds.
+- **3.2** [Order integrity](PHASE_3_2.md) verified locally on PostgreSQL 17 on 2026-12-20. Concurrent submissions, retries, held orders and recovery passed.
+- **3.3** [Overrun decisions and notification retries](PHASE_3_3.md) verified locally on PostgreSQL 17 on 2026-12-20. All three policies, late decisions, competing retries and recovery passed.
+- **3.4** [Statement submission and review](PHASE_3_4.md) verified locally on PostgreSQL 17 on 2026-12-20. Three-role review, competing submissions, both 200-person service scenarios and recovery passed.
 
 **Exit** · Close a synthetic 200-person dinner. Under strict prior approval, TRY 490,000 served plus an unserved TRY 53,000 order closes at TRY 490,000. A delivered exception remains visible. Silence never grants approval.
 

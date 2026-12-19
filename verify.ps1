@@ -13,6 +13,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Checks failed' }
     & $runtime -cp .build concord.AgreementTest
     if ($LASTEXITCODE -ne 0) { throw 'Agreement checks failed' }
+    & $runtime -cp .build concord.AgreementTermsTest
+    if ($LASTEXITCODE -ne 0) { throw 'Terms checks failed' }
     & $runtime -cp .build concord.DinnerTest
     if ($LASTEXITCODE -ne 0) { throw 'Dinner checks failed' }
     & $runtime -cp .build concord.Demo

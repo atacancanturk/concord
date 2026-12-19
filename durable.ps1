@@ -46,7 +46,7 @@ SELECT jsonb_build_object(
     $snapshot = $query | docker exec -i $container psql -X -At -v ON_ERROR_STOP=1 -U postgres -d concord_dev
     if ($LASTEXITCODE -ne 0 -or !$snapshot) { throw 'Cannot read restart snapshot' }
     $data = $snapshot | ConvertFrom-Json
-    if ($data.records.Count -ne 1 -or $data.history.Count -lt 4) { throw 'Incomplete restart snapshot' }
+    if ($data.records.Count -ne 1 -or $data.history.Count -lt 8) { throw 'Incomplete restart snapshot' }
     return $snapshot
 }
 function Wait-ConcordPostgres {
@@ -123,6 +123,18 @@ try {
         if ($before -cne (Get-ConcordTestSnapshot)) { throw 'Keys or migration history changed on restart' }
         Write-Output 'Restart, migration replay and commercial history comparison passed.'
         Invoke-ConcordSql (Get-Content db/test_tenants.sql -Raw)
+        & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp test "-Dtest=DurableTermsIT"
+        if ($LASTEXITCODE -ne 0) { throw 'Durable terms integration tests failed' }
+        Invoke-ConcordSql (Get-Content db/finish_terms.sql -Raw)
+        & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp test "-Dtest=DurableOrdersIT"
+        if ($LASTEXITCODE -ne 0) { throw 'Concurrent order checks failed' }
+        Invoke-ConcordSql (Get-Content db/check_orders.sql -Raw)
+        Invoke-ConcordSql (Get-Content db/test_deadline.sql -Raw)
+        & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp test "-Dtest=DurableOverrunIT"
+        if ($LASTEXITCODE -ne 0) { throw 'Overrun checks failed' }
+        Invoke-ConcordSql (Get-Content db/check_overruns.sql -Raw)
+        & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp test "-Dtest=DurableStatementsIT"
+        if ($LASTEXITCODE -ne 0) { throw 'Statement workflow failed' }
         & $maven "-Dmaven.repo.local=$PWD/.build/m2" -B -ntp test "-Dtest=DurableIsolationIT"
         if ($LASTEXITCODE -ne 0) { throw 'Durable tenant integration tests failed' }
         Invoke-ConcordSql (Get-Content db/check_revocation.sql -Raw)

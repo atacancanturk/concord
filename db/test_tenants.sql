@@ -60,15 +60,26 @@ BEGIN
             VALUES (deal,fixture_id(5000+site),fixture_id(4000+site),
                     fixture_id(1000+site),'owner','provider',fixture_id(6000+site))
             RETURNING id INTO owner_link;
-        INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode)
-            VALUES (deal,1,buyer_link,'buyer',100000,'REVIEW_TOTAL');
+        -- DurableTermsIT negotiates the final deal through the runtime role.
+        IF k = 150 THEN CONTINUE; END IF;
+        INSERT INTO agreement_revision(agreement_id,revision,proposer,side,ceiling_minor,mode,
+            valid_from,valid_until,service_start,service_end,payment_due,planned_count,
+            categories,verification,decision_contact,expiry_action)
+            VALUES (deal,1,buyer_link,'buyer',
+            CASE WHEN k IN (143,144) THEN 50000000 WHEN k IN (145,147,148) THEN 1000 WHEN k IN (146,149) THEN 1200 ELSE 100000 END,
+            CASE WHEN k IN (143,144,145,146,149) THEN 'REQUIRE_PRIOR_APPROVAL'
+                 WHEN k=147 THEN 'REVIEW_EXCESS' ELSE 'REVIEW_TOTAL' END,
+            now()-interval '1 day',now()+interval '1 day',now()-interval '1 hour',
+            now()+interval '1 hour',now()+interval '30 days',200,
+            ARRAY['MEAL','DRINK'],'REPRESENTATIVE',buyer_link,'STOP_NEW_SERVICE');
         INSERT INTO revision_acceptance(agreement_id,revision,side,signer) VALUES (deal,1,'buyer',buyer_link);
         INSERT INTO revision_acceptance(agreement_id,revision,side,signer) VALUES (deal,1,'provider',owner_link);
         INSERT INTO service_session(id,agreement_id,venue_id,state,attendance,accepted_revision)
-            VALUES (meal,deal,fixture_id(5000+site),'open',1,1);
+            VALUES (meal,deal,fixture_id(5000+site),'open',CASE WHEN k IN (143,144) THEN 200 ELSE 1 END,1);
         INSERT INTO cashier_shift(session_id,venue_id,venue_assignment_id)
             VALUES (meal,fixture_id(5000+site),fixture_id(9000+site)) RETURNING id INTO shift;
-        INSERT INTO service_order(session_id,reference,shift_id,quantity,unit_minor) VALUES (meal,'meal',shift,1,1000+k);
+        IF k BETWEEN 142 AND 149 THEN CONTINUE; END IF;
+        INSERT INTO service_order(session_id,reference,shift_id,quantity,unit_minor,category) VALUES (meal,'meal',shift,1,1000+k,'MEAL');
         INSERT INTO delivery_line(session_id,reference,shift_id) VALUES (meal,'meal',shift);
         INSERT INTO statement_draft(session_id,version,shift_id) VALUES (meal,1,shift);
     END LOOP;
